@@ -1,0 +1,8 @@
+PyQt6
+pymongo
+dnspython
+requests
+google-genai
+matplotlib
+python-dotenv
+pytest
