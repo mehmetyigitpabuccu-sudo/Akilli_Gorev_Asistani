@@ -1,10 +1,10 @@
 import sys
 from PyQt6.QtWidgets import QApplication
-from ui.main_window import MainWindow
+from ui.screens.login_screen import LoginScreen
 
 def main() -> None:
     app = QApplication(sys.argv)
-    window = MainWindow()
+    window = LoginScreen()
     window.show()
     sys.exit(app.exec())
 
