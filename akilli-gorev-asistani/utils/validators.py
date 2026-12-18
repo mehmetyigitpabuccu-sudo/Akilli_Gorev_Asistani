@@ -40,5 +40,11 @@ def sehir_gecerli_mi(Sehir):
     return True
 
 
+def kullanici_adi_gecerli_mi(ad):
+    if not ad:
+        return False
+    if len(ad) < 2:
+        return False
+    return True
 
 
