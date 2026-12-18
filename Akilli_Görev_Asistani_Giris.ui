@@ -35,7 +35,7 @@
     </rect>
    </property>
    <property name="currentIndex">
-    <number>2</number>
+    <number>1</number>
    </property>
    <widget class="QWidget" name="pageGiris">
     <layout class="QVBoxLayout" name="verticalLayout_3">
@@ -397,6 +397,37 @@ font-size: 16px;</string>
           </item>
           <item>
            <widget class="QLineEdit" name="txtKayitEposta">
+            <property name="sizePolicy">
+             <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+              <horstretch>0</horstretch>
+              <verstretch>0</verstretch>
+             </sizepolicy>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>280</width>
+              <height>0</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="horizontalLayout_14">
+          <item>
+           <widget class="QLabel" name="lblKayitKullaniciAdiBaslik">
+            <property name="styleSheet">
+             <string notr="true">font-weight:bold;
+</string>
+            </property>
+            <property name="text">
+             <string>Kullanıcı Adı:</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="txtKayitKullaniciAdi">
             <property name="sizePolicy">
              <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
               <horstretch>0</horstretch>

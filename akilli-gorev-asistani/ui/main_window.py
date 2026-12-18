@@ -1,10 +1,29 @@
 import sys
 from PyQt6.QtWidgets import QMainWindow
 from ui.designs.Akilli_Gorev_Asistani import Ui_MainWindow
+from database.db_manager import DatabaseManager
+from ui.screens.task_manager_screen import TaskManagerScreen
+from ui.screens.dashboard_screen import DashboardScreen
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, kullanici):
         super().__init__()
         self.ui = Ui_MainWindow()
+
+        self.kullanici = kullanici
+
         self.ui.setupUi(self)
+        self.db = DatabaseManager()
+        self.task_manager = TaskManagerScreen(self.ui, self.db, self.kullanici)
+        self.dashboard = DashboardScreen(self.ui, self.db, self.kullanici)
+        self.ui.lblProfilAd.setText(self.kullanici.get("kullanici_adi", "Kullanıcı"))
+        self.ui.pages.setCurrentWidget(self.ui.pageDashBoard)
+
+
+
+        self.ui.btnDashboard.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageDashBoard))
+        self.ui.btnAnaliz.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageAnalizRapor))
+        self.ui.btnAyarlar.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageAyarlar))
+        self.ui.btnGorevYonetimi.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageGorevYonetimi))
+        self.ui.btnHaftalikPlan.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageHaftalikPlan))
