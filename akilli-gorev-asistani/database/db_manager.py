@@ -71,3 +71,6 @@ class DatabaseManager:
     def gorev_durum_guncelle(self, gorev_id, tamamlandi):
         self.tasks.update_one({"_id": gorev_id}, {"$set": {"tamamlandi": tamamlandi}})
 
+
+    def ayar_guncelle(self, eposta, ayar_adi, deger):
+        self.users.update_one({"eposta": eposta}, {"$set": {f"ayarlar.{ayar_adi}": deger}})
