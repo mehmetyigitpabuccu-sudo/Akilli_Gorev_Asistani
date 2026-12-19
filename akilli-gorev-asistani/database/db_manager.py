@@ -67,3 +67,7 @@ class DatabaseManager:
     def gorev_guncelle(self, gorev_id, baslik, kategori, tarih, saat, mekan):
         self.tasks.update_one({"_id": gorev_id}, {"$set": {"baslik": baslik, "kategori": kategori, "tarih": tarih, "saat": saat,  "mekan": mekan}})
 
+
+    def gorev_durum_guncelle(self, gorev_id, tamamlandi):
+        self.tasks.update_one({"_id": gorev_id}, {"$set": {"tamamlandi": tamamlandi}})
+

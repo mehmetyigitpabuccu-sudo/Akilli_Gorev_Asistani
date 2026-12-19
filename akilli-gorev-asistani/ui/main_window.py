@@ -27,3 +27,4 @@ class MainWindow(QMainWindow):
         self.ui.btnAyarlar.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageAyarlar))
         self.ui.btnGorevYonetimi.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageGorevYonetimi))
         self.ui.btnHaftalikPlan.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageHaftalikPlan))
+        self.ui.btnDashboard.clicked.connect(self.dashboard.gunluk_gorevleri_yukle)
