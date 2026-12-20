@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import QHeaderView, QTableWidgetItem, QCheckBox, QAbstractItemView, QFrame, QLabel, QVBoxLayout
 from PyQt6.QtCore import QDate
 from services.weather_service import WeatherService
+from services.ai_service import AiService, AiWorker
 
 class DashboardScreen:
     def __init__(self, ui, db, kullanici):
@@ -8,6 +9,7 @@ class DashboardScreen:
         self.db = db
         self.kullanici = kullanici
         self.weather = WeatherService()
+        self.ai = AiService()
 
         self.ui.tableGunlukGorevler.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.ui.tableGunlukGorevler.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
@@ -15,10 +17,16 @@ class DashboardScreen:
         self.gunluk_gorevleri_yukle()
         self.hava_durumu_yukle()
 
+        self.ui.lblDashboardAiOzetMetin.setText("✨ AI önerisi hazırlanıyor...")
+        self.worker = AiWorker(self.ai.gunluk_ozet_uret, self.kullanici["kullanici_adi"], self.bugunku, self.hava, self.kullanici.get("ayarlar", {}))
+        self.worker.bitti.connect(self.ui.lblDashboardAiOzetMetin.setText)
+        self.worker.start()
+
 
     def gunluk_gorevleri_yukle(self):
         bugun = QDate.currentDate().toString("yyyy-MM-dd")
         tum_gorevler = self.db.gorevleri_getir(self.kullanici["eposta"])
+        self.tum_gorevler = tum_gorevler
 
         bugunku = []
         for g in tum_gorevler:
@@ -26,6 +34,7 @@ class DashboardScreen:
                 bugunku.append(g)
 
         self.ui.tableGunlukGorevler.setRowCount(len(bugunku))
+        self.bugunku = bugunku
 
         for satir, gorev in enumerate(bugunku):
             self.ui.tableGunlukGorevler.setItem(satir, 0, QTableWidgetItem(gorev["saat"]))
@@ -76,6 +85,7 @@ class DashboardScreen:
             self.ui.horizontalLayout_9.addWidget(kart)
 
         hava = self.weather.anlik_hava_getir(sehir)
+        self.hava = hava
 
         self.ui.lblGunlukSehir.setText(hava["sehir"])
         self.ui.lblGunlukSicaklik.setText(f'Sıcaklık: {hava["sicaklik"]} °C')

@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import QTableWidget
 from services.weather_service import WeatherService
 from PyQt6.QtCore import QDate
+from services.ai_service import AiService, AiWorker
 
 
 
@@ -10,6 +11,9 @@ class PlanScreen:
         self.db = db
         self.kullanici = kullanici
         self.weather = WeatherService()
+        self.ai = AiService()
+        self.worker = None
+        self.ui.lblHaftalikPlanAiOzetMetin.setWordWrap(True)
 
         self.gunler = [(self.ui.lblPztBaslik, self.ui.lblPztTarih, self.ui.lblPztIcon, self.ui.lblPztSicaklik, self.ui.listPzt),
                        (self.ui.lblSlBaslik, self.ui.lblSlTarih, self.ui.lblSlIcon, self.ui.lblSlSicaklik, self.ui.listSl),
@@ -18,8 +22,6 @@ class PlanScreen:
                        (self.ui.lblCumaBaslik, self.ui.lblCumaTarih, self.ui.lblCumaIcon, self.ui.lblCumaSicaklik, self.ui.listCuma),
                        (self.ui.lblCmtBaslik, self.ui.lblCmtTarih, self.ui.lblCmtIcon, self.ui.lblCmtSicaklik, self.ui.listCmt),
                        (self.ui.lblPzrBaslik, self.ui.lblPzrTarih, self.ui.lblPzrIcon, self.ui.lblPzrSicaklik, self.ui.listPzr)]
-
-        self.haftayi_yukle()
 
 
     def haftayi_yukle(self):
@@ -51,3 +53,9 @@ class PlanScreen:
             for g in gorevler:
                 if g["tarih"] == tarih_str:
                     lst.addItem(f'{g["saat"]} - {g["baslik"]}')
+        if self.worker and self.worker.isRunning():
+            return
+        self.ui.lblHaftalikPlanAiOzetMetin.setText("✨ AI önerisi hazırlanıyor...")
+        self.worker = AiWorker(self.ai.haftalik_ozet_uret, self.kullanici["kullanici_adi"], gorevler, gunluk_hava, self.kullanici.get("ayarlar", {}))
+        self.worker.bitti.connect(self.ui.lblHaftalikPlanAiOzetMetin.setText)
+        self.worker.start()
