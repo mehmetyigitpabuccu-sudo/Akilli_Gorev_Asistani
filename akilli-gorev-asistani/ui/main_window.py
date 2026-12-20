@@ -34,5 +34,7 @@ class MainWindow(QMainWindow):
         self.ui.btnGorevYonetimi.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageGorevYonetimi))
         self.ui.btnHaftalikPlan.clicked.connect(lambda: self.ui.pages.setCurrentWidget(self.ui.pageHaftalikPlan))
         self.ui.btnDashboard.clicked.connect(self.dashboard.gunluk_gorevleri_yukle)
+        self.ui.btnDashboard.clicked.connect(self.dashboard.ai_ozet_yukle)
+        self.ui.btnDashboard.clicked.connect(self.dashboard.ai_ozet_yukle)
         self.ui.btnHaftalikPlan.clicked.connect(self.weekly_plan.haftayi_yukle)
         self.ui.btnAnaliz.clicked.connect(self.analytic.analizi_yukle)

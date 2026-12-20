@@ -1,6 +1,7 @@
 from PyQt6.QtWidgets import QVBoxLayout
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
+from PyQt6.QtCore import QDateTime
 
 
 class AnalyticScreens:
@@ -25,13 +26,18 @@ class AnalyticScreens:
         tum_gorevler = self.db.gorevleri_getir(self.kullanici["eposta"])
         self.ui.lblToplamGorevAdet.setText(str(len(tum_gorevler)))
 
+        simdi = QDateTime.currentDateTime().toString("yyyy-MM-dd HH:mm")
+        gecmis = 0
         tamamlanan = 0
         kategoriler = {}
         tum_kategoriler = {}
 
         for g in tum_gorevler:
+            gorev_zamani = f'{g["tarih"]} {g["saat"]}'
             kat = g["kategori"]
             tum_kategoriler[kat] = tum_kategoriler.get(kat, 0) + 1
+            if not g.get("tamamlandi") and gorev_zamani < simdi:
+                gecmis += 1
             if g.get("tamamlandi") == True:
                 tamamlanan += 1
                 kat = g["kategori"]
@@ -40,6 +46,10 @@ class AnalyticScreens:
         Ertelenen = len(tum_gorevler)-tamamlanan
         self.ui.lblAnalizErtelenenGorevDeger.setText(str(Ertelenen))
         self.ui.lblToplamGorevAlt.setText(f"Tamamlanan: {tamamlanan} | Bekleyen: {Ertelenen}")
+
+        self.ui.lblAnalizErtelenenGorevBaslik.setText("Zamanı Geçmiş Görevler")
+        self.ui.lblAnalizErtelenenGorevDeger.setText(str(gecmis))
+        self.ui.lblAnalizErtelenenGorevAlt.hide()
 
         if kategoriler:
             en_cok = max(kategoriler, key=kategoriler.get)
@@ -51,15 +61,26 @@ class AnalyticScreens:
 
         self.donut_fig.clear()
         if len(tum_gorevler):
+            bekleyen = len(tum_gorevler)-tamamlanan-gecmis
+            veriler, etiketler, renkler = [], [], []
+            for sayi, ad, renk in [
+                (tamamlanan, "Tamamlandı", "#22c55e"),
+                (bekleyen, "Bekliyor", "#f59e0b"),
+                (gecmis, "Zamanı  Geçmiş", "#ef4444"),
+                ]:
+                if sayi > 0:
+                    veriler.append(sayi)
+                    etiketler.append(ad)
+                    renkler.append(renk)
             ax = self.donut_fig.add_subplot(111)
-            ax.pie([tamamlanan, Ertelenen], labels=["Tamamlandı", "Bekliyor"], autopct="%1.0f%%", wedgeprops={"width": 0.4}, colors=["#22c55e", "#f59e0b"], textprops={"color": "#cfd4df", "fontsize": 11}, pctdistance=0.8)
+            ax.pie(veriler, labels=etiketler, autopct="%1.0f%%", wedgeprops={"width": 0.4}, colors=renkler, textprops={"color": "#64748b", "fontsize": 11}, pctdistance=0.8)
             self.donut_canvas.draw()
             self.sutun_fig.clear()
             ax2 = self.sutun_fig.add_subplot(111)
             if tum_kategoriler: 
                 ax2.bar(tum_kategoriler.keys(), tum_kategoriler.values(),color="#3b82f6", width=0.5)
                 ax2.set_facecolor("none")
-                ax2.tick_params(colors="#cfd4df")
+                ax2.tick_params(colors="#64748b")
                 ax2.yaxis.get_major_locator().set_params(integer=True)
                 ax2.spines["top"].set_visible(False)
                 ax2.spines["right"].set_visible(False)

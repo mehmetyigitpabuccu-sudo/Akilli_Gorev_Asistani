@@ -10,16 +10,27 @@ class DashboardScreen:
         self.kullanici = kullanici
         self.weather = WeatherService()
         self.ai = AiService()
+        self.worker = None
 
         self.ui.tableGunlukGorevler.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.ui.tableGunlukGorevler.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.ui.tabHavaDurumu.setCurrentWidget(self.ui.tabGunluk)
+        self.bekleyen_oneri = None
+        self.ui.btnAiOzetOnay.hide()
+        self.ui.btnAiOzetAtla.hide()
+
+        self.ui.btnAiOzetOnay.clicked.connect(self.oneriyi_onayla)
+        self.ui.btnAiOzetAtla.clicked.connect(self.oneriyi_atla)
         self.gunluk_gorevleri_yukle()
         self.hava_durumu_yukle()
+        self.ai_ozet_yukle()
 
+    def ai_ozet_yukle(self):
+        if self.worker and self.worker.isRunning():
+            return
         self.ui.lblDashboardAiOzetMetin.setText("✨ AI önerisi hazırlanıyor...")
         self.worker = AiWorker(self.ai.gunluk_ozet_uret, self.kullanici["kullanici_adi"], self.bugunku, self.hava, self.kullanici.get("ayarlar", {}))
-        self.worker.bitti.connect(self.ui.lblDashboardAiOzetMetin.setText)
+        self.worker.bitti.connect(self.ai_sonuc_geldi)
         self.worker.start()
 
 
@@ -97,6 +108,38 @@ class DashboardScreen:
         self.ui.lblHaftalikSicaklik.setText(f'Sıcaklık: {hava["sicaklik"]} °C')
         self.ui.lblHaftalikNem.setText(f'Nem: {hava["nem"]} %')
         self.ui.lblHaftalikRuzgar.setText(f'Rüzgar: {hava["ruzgar"]} km/s')
+
+
+
+    def ai_sonuc_geldi(self, sonuc):
+        if isinstance(sonuc, dict):
+            self.ui.lblDashboardAiOzetMetin.setText(sonuc.get("mesaj", ""))
+            self.bekleyen_oneri = sonuc.get("degisiklik")
+            if self.bekleyen_oneri:
+                self.ui.btnAiOzetOnay.show()
+                self.ui.btnAiOzetAtla.show()
+        else:
+                self.ui.lblDashboardAiOzetMetin.setText(str(sonuc))
+
+
+    def oneriyi_onayla(self):
+        if not self.bekleyen_oneri:
+            return
+        for g in self.tum_gorevler:
+                if g["baslik"].lower() == self.bekleyen_oneri["gorev_baslik"].lower():
+                    self.db.gorev_guncelle(g["_id"], g["baslik"], g["kategori"], self.bekleyen_oneri["yeni_tarih"], self.bekleyen_oneri["yeni_saat"], g["mekan"])
+                    self.gunluk_gorevleri_yukle()
+                    break
+        self.bekleyen_oneri = None
+        self.ui.btnAiOzetOnay.hide()
+        self.ui.btnAiOzetAtla.hide()
+
+
+
+    def oneriyi_atla(self):
+        self.bekleyen_oneri = None
+        self.ui.btnAiOzetOnay.hide()
+        self.ui.btnAiOzetAtla.hide()
 
 
 

@@ -1,6 +1,7 @@
 from google import genai
 from config import GEMINI_API_KEY
 from PyQt6.QtCore import QThread, pyqtSignal
+import json
 
 # client = genai.Client(api_key=GEMINI_API_KEY)
 
@@ -18,12 +19,23 @@ class AiService:
 
 
     def gunluk_ozet_uret(self, kullanici, gorev, hava, ayarlar):
-        prompt = f"Anlık_hava: {hava}. Görevler: {gorev}. Kullanıcı: {kullanici}. Ayarlar: {ayarlar}. Kullanıcı için en fazla 2 cümlelik, kısa ,Türkçe öneri yap. "
+        prompt = (f"Anlık hava: {hava}. Görevler: {gorev}. Kullanıcı: {kullanici}. Ayarlar: {ayarlar}. "
+                   'Sadece geçerli JSON döndür, başka hiçbir yazı yazma. Format: '
+                   '{"mesaj": "en fazla 2 cümlelik kısa Türkçe öneri", '
+                   '"degisiklik": {"gorev_baslik": "taşınacak görevin tam başlığı", "yeni_tarih": "YYYY-MM-DD", "yeni_saat": "HH:MM"}} '
+                   'Eğer görev taşıma gerekmiyorsa "degisiklik": null yap.'
+                 )
         interaction = self.client.interactions.create(
             model = "gemini-3.5-flash-lite",
             input = prompt
         )
-        return interaction.output_text
+
+        metin = interaction.output_text.strip().replace("```json", "").replace("```", "").strip()
+
+        try:
+            return json.loads(metin)
+        except Exception:
+            return {"mesaj": interaction.output_text, "degisiklik": None}
 
 
     def haftalik_ozet_uret(self, kullanici, gorev, hava, ayarlar):
@@ -36,7 +48,7 @@ class AiService:
 
 
 class AiWorker(QThread):
-    bitti = pyqtSignal(str)
+    bitti = pyqtSignal(object)
 
     def __init__(self, fonksiyon, *args):
         super().__init__()
