@@ -4,6 +4,8 @@ from ui.designs.Akilli_Gorev_Asistani_Giris import Ui_Form
 from ui.main_window import MainWindow
 from utils.validators import sifre_gecerli_mi, eposta_gecerli_mi, sehir_gecerli_mi, kullanici_adi_gecerli_mi
 from database.db_manager import DatabaseManager
+from PyQt6.QtCore import QFileSystemWatcher
+from config import STYLES_DIR
 
 
 class LoginScreen(QWidget):
@@ -12,6 +14,9 @@ class LoginScreen(QWidget):
         self.ui = Ui_Form()
         self.ui.setupUi(self)
 
+        self.watcher = QFileSystemWatcher([str(STYLES_DIR / "login.qss")])
+        self.watcher.fileChanged.connect(self.stil_yukle)
+        self.stil_yukle()
 
         self.ui.stackedWidget.setCurrentWidget(self.ui.pageGiris)
         self.ui.btnGirisKayit.clicked.connect(lambda: self.ui.stackedWidget.setCurrentWidget(self.ui.pageKayit))
@@ -104,3 +109,8 @@ class LoginScreen(QWidget):
         else:
             QMessageBox.information(self, "Bilgi", mesaj)
             self.ui.stackedWidget.setCurrentWidget(self.ui.pageGiris)
+
+
+    def stil_yukle(self):
+        dosya  = STYLES_DIR / "login.qss"
+        self.setStyleSheet(dosya.read_text(encoding="utf-8"))

@@ -1,0 +1,44 @@
+QFrame {
+    background-color: #22252e;
+    border: 1px solid #2f3340;
+    border-radius: 10px;
+}
+
+QLabel{
+    background-color: transparent;
+    border: none;
+    color: #e6e8ec;
+}
+
+QLineEdit{
+    background-color: #1b1e26;
+    color: #e6e8ec;
+    border-radius: 6px;
+    min-height: 28px;
+    padding: 3px 8px;
+    border: 1px solid #343946;
+    font-weight:bold;
+    font-size: 11px;
+}
+
+QLineEdit:focus{
+    border-color: #2a5baa;
+}
+
+QPushButton{
+    background-color: #222530;
+    color: #e6e8ec;
+    border: 1px solid #343946;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-weight: bold;
+}
+
+QPushButton:hover{
+    background-color: #292e3c;
+    border-color: #4f576c;
+}
+
+QPushButton:pressed{
+    background-color: #2a5baa;
+}

@@ -21,9 +21,9 @@ class AiService:
     def gunluk_ozet_uret(self, kullanici, gorev, hava, ayarlar):
         prompt = (f"Anlık hava: {hava}. Görevler: {gorev}. Kullanıcı: {kullanici}. Ayarlar: {ayarlar}. "
                    'Sadece geçerli JSON döndür, başka hiçbir yazı yazma. Format: '
-                   '{"mesaj": "en fazla 2 cümlelik kısa Türkçe öneri", '
+                   '{"mesaj": "en fazla 2 cümlelik kısa Türkçe öneri Hava durumunu görevin saatine ve türüne göre gerçekçi değerlendir (ör. yağmurlu saatte dış mekan görevi varsa, ya da kar/uygun hava yokken kartopu/kayak gibi bir etkinlik planlandıysa) mutlaka daha uygun bir gün/saat öner ve degisiklik alanını doldur.", '
                    '"degisiklik": {"gorev_baslik": "taşınacak görevin tam başlığı", "yeni_tarih": "YYYY-MM-DD", "yeni_saat": "HH:MM"}} '
-                   'Eğer görev taşıma gerekmiyorsa "degisiklik": null yap.'
+                    'Eğer görev taşıma gerekmiyorsa "degisiklik": null yap.'
                  )
         interaction = self.client.interactions.create(
             model = "gemini-3.5-flash-lite",

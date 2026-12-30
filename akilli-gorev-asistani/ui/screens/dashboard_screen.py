@@ -11,7 +11,8 @@ class DashboardScreen:
         self.weather = WeatherService()
         self.ai = AiService()
         self.worker = None
-
+        
+        self.ui.lblDashboardAiOzetBaslik.setMaximumWidth(300)
         self.ui.tableGunlukGorevler.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.ui.tableGunlukGorevler.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.ui.tabHavaDurumu.setCurrentWidget(self.ui.tabGunluk)
@@ -29,7 +30,7 @@ class DashboardScreen:
         if self.worker and self.worker.isRunning():
             return
         self.ui.lblDashboardAiOzetMetin.setText("✨ AI önerisi hazırlanıyor...")
-        self.worker = AiWorker(self.ai.gunluk_ozet_uret, self.kullanici["kullanici_adi"], self.bugunku, self.hava, self.kullanici.get("ayarlar", {}))
+        self.worker = AiWorker(self.ai.gunluk_ozet_uret, self.kullanici["kullanici_adi"], self.bugunku, {"anlik": self.hava, "saatlik": self.saatlik, "gunluk": self.gunluk}, self.kullanici.get("ayarlar", {}))
         self.worker.bitti.connect(self.ai_sonuc_geldi)
         self.worker.start()
 
@@ -87,6 +88,8 @@ class DashboardScreen:
     def hava_durumu_yukle(self):
         sehir = self.kullanici.get("sehir", "Istanbul")
         saatlik, gunluk = self.weather.tahmin_getir(sehir)
+        self.saatlik = saatlik
+        self.gunluk = gunluk
         for s in saatlik:
             kart = self.hava_karti_olustur(s["saat"], s["ikon"], s["sicaklik"])
             self.ui.horizontalLayout_8.addWidget(kart)
